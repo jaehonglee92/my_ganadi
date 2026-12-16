@@ -11,6 +11,7 @@ import {
 } from './couple.js';
 import { bindActions, currentMood, gainLove, checkGrowth } from './actions.js';
 import { openShop, itemById } from './shop.js';
+import { initWander } from './wander.js';
 
 const FURN_SLOTS = ['ceil', 'wallL', 'wallR', 'floorL', 'floorR'];
 const ATTEND_REWARD = [20, 25, 30, 35, 40, 45, 100];
@@ -35,6 +36,7 @@ async function boot() {
   bindUI();
   bindActions();
   render();
+  initWander();
   splash();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => (document.hidden ? save() : tick()));
@@ -72,7 +74,7 @@ function handleEvents(ev) {
 function comeback(h) {
   say(line('comeback'), 3500);
   const hours = Math.round(h);
-  toast(hours >= 24 ? `${Math.floor(hours / 24)}일 만에 왔어요 🥺` : `${hours}시간 만에 왔어요 🥺`, 2600);
+  toast(hours >= 24 ? `${Math.floor(hours / 24)}일 만에 왔음. (세고 있었음)` : `${hours}시간 만에 왔음. (세고 있었음)`, 2600);
 }
 
 async function newDay() {
@@ -90,8 +92,9 @@ function render() {
   const s = G.s;
   if (!s) return;
   const m = currentMood();
-  mountPet($('#pet'), { mood: m, stage: s.stage, equip: s.equip });
-  $('#pet-wrap').className = `pet-wrap stage-${s.stage}`;
+  mountPet($('#pet-svg'), { mood: m, stage: s.stage, equip: s.equip });
+  const wrap = $('#pet-wrap');
+  for (let i = 0; i < 3; i++) wrap.classList.toggle(`stage-${i}`, i === s.stage);
 
   for (const k of ['hunger', 'happy', 'clean', 'energy']) {
     const el = $(`.stat[data-k="${k}"]`);
@@ -154,7 +157,7 @@ function renderPoops(s) {
 // ---------- 시작 화면 ----------
 function splash() {
   const c = cfg();
-  $('#splash-badge').textContent = `💗 ${c.nickname} 전용 💗`;
+  $('#splash-badge').textContent = `${c.nickname} 전용`;
   $('#splash-title').textContent = `${petName()} 키우기`;
   $('#splash-dday').textContent = `우리가 함께한 지 ${ddayNum()}일째`;
   $('#splash-pet').innerHTML = petSVG({ mood: 'happy', stage: G.s.stage, equip: G.s.equip });
@@ -165,6 +168,7 @@ function splash() {
     $('#splash').classList.add('hide');
     setTimeout(() => ($('#splash').hidden = true), 520);
     started = true;
+    G.ready = true;
     await startSequence();
   };
 }
@@ -185,12 +189,12 @@ async function startSequence() {
 async function intro() {
   await modal({
     html: `<div class="pet-mini">${petSVG({ mood: 'happy', stage: 0 })}</div>
-      <h3>안녕! 나는 ${esc(petName())}야 🐾</h3>
-      <p>${esc(fill(G.msg.lines.intro?.[0] || '{name}만을 위해 태어났어!\n잘 부탁해 💕'))}</p>
-      <p class="muted">톡 치면 말을 하고, 문지르면 쓰다듬어져요.\n하루 2~3번만 들러줘도 충분해요!</p>`,
-    buttons: [{ label: '반가워!', primary: true }],
+      <h3>${esc(petName())}. 왔다.</h3>
+      <p>${esc(fill(G.msg.lines.intro?.[0] || '오늘부터 {name}가 키움.\n밥 주면 됨. 간단함.'))}</p>
+      <p class="muted">톡 치면 말하고, 문지르면 쓰다듬어져요.\n혼자 방을 돌아다니니까 가끔 들여다봐 주세요.\n하루 2~3번이면 충분해요.</p>`,
+    buttons: [{ label: '잘 부탁해', primary: true }],
   });
-  if (unreadCount()) toast('💌 편지함에 첫 편지가 와 있어요!', 2600);
+  if (unreadCount()) toast('💌 편지함에 첫 편지가 와 있어요', 2600);
 }
 
 async function attendance() {
@@ -238,7 +242,7 @@ function openSettings() {
         <div class="inline"><button class="btn btn-small" id="set-import">📥 불러오기</button></div></div>
       <div class="field"><label>처음부터 다시</label>
         <div class="inline"><button class="btn btn-small" id="set-reset">🔄 처음부터 키우기</button></div></div>
-      <p class="muted">함께한 지 ${ddayNum()}일 · 키운 지 ${dayDiff(dateKey(s.createdAt), dateKey()) + 1}일 · 출석 ${s.attend.total}번<br>Made with 💕 for ${esc(cfg().herName)}</p>
+      <p class="muted">함께한 지 ${ddayNum()}일 · 키운 지 ${dayDiff(dateKey(s.createdAt), dateKey()) + 1}일 · 출석 ${s.attend.total}번<br>${esc(cfg().herName)} 전용으로 만듦</p>
       ${DEBUG ? `<div class="debug"><b>🛠 디버그</b> <span class="muted">${new Date(now()).toLocaleString('ko-KR')}</span>
         <div class="inline" style="margin-top:8px">
           <button class="btn btn-small" data-warp="1">+1시간</button><button class="btn btn-small" data-warp="8">+8시간</button>

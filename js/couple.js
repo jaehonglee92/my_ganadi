@@ -94,7 +94,7 @@ export function showDday() {
     .map((u) => `<div><span>${u.label} <small class="muted">${pretty(u.date)}</small></span><b>${u.left === 0 ? '오늘!' : 'D-' + u.left}</b></div>`)
     .join('');
   modal({
-    html: `<div class="big-ico">💑</div><h3>우리가 함께한 지 <span style="color:var(--pink-d)">${n}일</span></h3>
+    html: `<div class="big-ico">💑</div><h3>우리가 함께한 지 <span style="color:var(--accent-d)">${n}일</span></h3>
       <p class="muted">${pretty(cfg().startDate)}부터 쭉</p><div class="dday-list">${rows}</div>`,
     buttons: [{ label: '닫기', primary: true }],
   });
@@ -151,7 +151,7 @@ export async function celebrateEvents() {
       html: `<div class="pet-mini">${petSVG({ mood: 'happy', stage: G.s.stage, equip: G.s.equip })}</div>
         <h3>${esc(e.title)}</h3><p>${esc(e.body)}</p>
         <div class="reward">🪙 +100${gift ? ` · ${esc(itemName(e.item))} 선물` : ''}</div>`,
-      buttons: [{ label: '고마워 💕', primary: true }],
+      buttons: [{ label: '고마워 ♡', primary: true }],
     });
   }
 }
@@ -173,7 +173,7 @@ export function openLetter(l) {
   return modal({
     html: `<div class="big-ico">💌</div><h3>${esc(fill(l.title))}</h3>
       <div class="letter">${esc(fill(l.body))}${from ? `<span class="from">${esc(fill(from))}</span>` : ''}</div>`,
-    buttons: [{ label: '꼭 간직할게 💕', primary: true }],
+    buttons: [{ label: '꼭 간직할게 ♡', primary: true }],
   });
 }
 

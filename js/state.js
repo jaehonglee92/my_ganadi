@@ -1,5 +1,5 @@
 // 게임 상태 · 시간 흐름 · 저장
-const KEY = 'ganadi-save-v1';
+const KEY = 'ganadi-save-v2';
 const OFFSET_KEY = 'ganadi-debug-offset';
 
 export const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -53,7 +53,7 @@ export function newState(t = now()) {
     coins: 50,
     owned: ['bg_basic'],
     equip: { head: null, neck: null, face: null, bg: 'bg_basic', ceil: null, wallL: null, wallR: null, floorL: null, floorR: null },
-    daily: { date: '', snacks: 0, petLove: 0, games: 0 },
+    daily: { date: '', snacks: 0, petLove: 0, plays: 0 },
     attend: { last: '', streak: 0, total: 0 },
     readLetters: [],
     seenEvents: [],
@@ -186,7 +186,7 @@ export const STAGE_NAMES = ['아기', '어린이', '어른'];
 
 export function ensureDaily(s = G.s) {
   const today = dateKey();
-  if (s.daily.date !== today) { s.daily = { date: today, snacks: 0, petLove: 0, games: 0 }; return true; }
+  if (s.daily.date !== today) { s.daily = { date: today, snacks: 0, petLove: 0, plays: 0 }; return true; }
   return false;
 }
 

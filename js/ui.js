@@ -28,7 +28,11 @@ export function say(msg, ms = 2800) {
   bubbleTimer = setTimeout(() => b.classList.remove('show'), ms);
 }
 
+/** 3D 화면이 끼어드는 곳 (2D에서는 비어 있음) */
+export const hooks = { petAnim: null, prop: null };
+
 export function petAnim(name) {
+  if (hooks.petAnim) { hooks.petAnim(name); return; }
   const p = $('#pet');
   p.classList.remove('jump', 'wiggle', 'shake');
   void p.offsetWidth;
@@ -117,12 +121,14 @@ export function rain(emojis, n = 24, dur = 4) {
   }
 }
 /** 방 바닥에 잠깐 나타나는 소품 (밥그릇 등) */
-export function prop(emoji, xPct = 64, bottomPct = 6, ms = 2200) {
+export function prop(emoji, xPct = 64, bottomPct = 6, ms = 2200, size = 44) {
+  if (hooks.prop && hooks.prop(emoji, ms)) return;
   const el = document.createElement('span');
   el.className = 'prop';
   el.textContent = emoji;
   el.style.left = xPct + '%';
-  el.style.top = 100 - bottomPct - 12 + '%';
+  el.style.bottom = bottomPct + '%';
+  el.style.fontSize = size + 'px';
   fxLayer().appendChild(el);
   setTimeout(() => el.remove(), ms);
 }

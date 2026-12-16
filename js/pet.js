@@ -1,11 +1,12 @@
-// 가나디 SVG 그리기 — 굵은 검정 선 + 흰 몸 + 큰 귀 + 점 눈
+// 가나디 SVG 그리기 — 굵은 검정 선 + 흰 몸 + 큰 귀 + 점 눈 (처음 버전 그림)
 const INK = '#352c2c';
+const ROSE = '#e8a19d';
 const st = (w = 7, color = INK) =>
   `fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const ink = `fill="${INK}"`;
 const outline = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`;
 
-// ---------- 몸통 모양 ----------
+// ---------- 몸통 모양 (300 x 450 기준) ----------
 const HEAD_FILL =
   'M92,15 C70,7 38,12 20,30 C5,46 -1,66 2,78 C4,92 15,98 30,97 C37,97 41,99 44,104 ' +
   'C39,140 38,172 42,190 C47,210 58,224 74,236 C100,252 200,253 226,239 C242,228 250,218 254,206 ' +
@@ -41,11 +42,15 @@ const TAIL_FILL =
   'M77,385 C62,382 48,376 38,371 C30,367 24,372 25,381 C26,391 32,398 41,399 C47,399 50,396 55,399 C59,402 63,406 70,403 C74,401 77,398 79,395 Z';
 const TAIL_LINE =
   'M77,385 C62,382 48,376 38,371 C30,367 24,372 25,381 C26,391 32,398 41,399 C47,399 50,396 55,399 C59,402 63,406 70,403 C73,401 75,399 77,397';
+// 뒤돌았을 때 보이는 꼬리
+const BACK_TAIL =
+  `<g class="tail-back"><path d="M150,392 C152,376 166,362 182,364 C194,366 196,380 186,386 C176,392 162,394 150,392 Z" fill="#fff" ${outline(7)}/></g>`;
 
 // ---------- 얼굴 ----------
 const NOSE = `<ellipse cx="150" cy="207" rx="9.5" ry="5.5" transform="rotate(-6 150 207)" ${ink}/>`;
 const EYES = {
   open: `<ellipse class="blink" cx="93" cy="98" rx="11" ry="12" ${ink}/><ellipse class="blink" cx="209" cy="98" rx="11" ry="12" ${ink}/>`,
+  tiny: `<circle cx="95" cy="100" r="5" ${ink}/><circle cx="207" cy="100" r="5" ${ink}/>`,
   sparkle: `<ellipse cx="93" cy="98" rx="12.5" ry="13.5" ${ink}/><ellipse cx="209" cy="98" rx="12.5" ry="13.5" ${ink}/>` +
     `<circle cx="97.5" cy="92.5" r="4.2" fill="#fff"/><circle cx="213.5" cy="92.5" r="4.2" fill="#fff"/><circle cx="89" cy="104" r="2" fill="#fff"/><circle cx="205" cy="104" r="2" fill="#fff"/>`,
   happy: `<path d="M80,103 Q93,84 106,103" ${st(7)}/><path d="M196,103 Q209,84 222,103" ${st(7)}/>`,
@@ -58,66 +63,72 @@ const EYES = {
 };
 const MOUTH = {
   normal: `<path d="M128,223 C132,230 140,231 145,226 C147,223 148,220 150,219 C151,223 153,227 157,228 C162,230 167,228 170,223" ${st(5)}/>`,
-  smile: `<path d="M131,220 Q150,248 169,220 Q150,226 131,220 Z" fill="#ff8fa3" ${outline(5)}/>`,
-  chew: `<g class="chew"><path d="M134,220 Q150,240 166,220 Q150,224 134,220 Z" fill="#ff8fa3" ${outline(5)}/></g>`,
-  open: `<ellipse cx="150" cy="230" rx="8" ry="9.5" fill="#ff8fa3" ${outline(5)}/>` +
-    `<path d="M164,228 C168,236 169,243 165,247 C161,243 161,236 164,228 Z" fill="#bfe6ff" stroke="#7cc0ea" stroke-width="2"/>`,
-  yawn: `<ellipse cx="150" cy="229" rx="5" ry="6" fill="#ff8fa3" ${outline(4)}/>`,
+  smile: `<path d="M131,220 Q150,248 169,220 Q150,226 131,220 Z" fill="${ROSE}" ${outline(5)}/>`,
+  chew: `<g class="chew"><path d="M134,220 Q150,240 166,220 Q150,224 134,220 Z" fill="${ROSE}" ${outline(5)}/></g>`,
+  open: `<ellipse cx="150" cy="230" rx="8" ry="9.5" fill="${ROSE}" ${outline(5)}/>` +
+    `<path d="M164,228 C168,236 169,243 165,247 C161,243 161,236 164,228 Z" fill="#d6e6ee" stroke="#9bb8c6" stroke-width="2"/>`,
+  yawn: `<ellipse cx="150" cy="229" rx="5" ry="6" fill="${ROSE}" ${outline(4)}/>`,
   sleep: `<path d="M142,226 Q150,231 158,226" ${st(5)}/>`,
   frown: `<path d="M136,231 Q150,219 164,231" ${st(5)}/>`,
   wavy: `<path d="M132,227 Q138,221 144,227 Q150,233 156,227 Q162,221 168,227" ${st(5)}/>`,
 };
-const BLUSH = (o = 0.85, c = '#ffb7c9') =>
+const BLUSH = (o = 0.8, c = '#efbcb4') =>
   `<ellipse cx="72" cy="134" rx="16" ry="9.5" fill="${c}" opacity="${o}"/><ellipse cx="230" cy="134" rx="16" ry="9.5" fill="${c}" opacity="${o}"/>`;
 
 const FACES = {
   normal: () => EYES.open + NOSE + MOUTH.normal,
+  blank: () => EYES.tiny + NOSE + MOUTH.normal, // 멍때리기
   happy: () => EYES.happy + NOSE + MOUTH.smile + BLUSH(),
-  eat: () => EYES.happy + NOSE + MOUTH.chew + BLUSH(0.6),
+  eat: () => EYES.happy + NOSE + MOUTH.chew + BLUSH(0.55),
   hungry: () => EYES.sparkle + NOSE + MOUTH.open,
   sleepy: () => EYES.half + NOSE + MOUTH.yawn,
   sleep: () => EYES.closed + NOSE + MOUTH.sleep +
-    `<circle class="snot" cx="167" cy="210" r="9" fill="#d8f1ff" stroke="#8fcbef" stroke-width="2.5" opacity=".9"/>`,
+    `<circle class="snot" cx="167" cy="210" r="9" fill="#e3eef3" stroke="#a9c3cf" stroke-width="2.5" opacity=".9"/>`,
   dirty: () => EYES.open + NOSE + MOUTH.wavy +
-    `<ellipse cx="214" cy="172" rx="13" ry="8" fill="#c9a17a" opacity=".55"/><ellipse cx="70" cy="60" rx="10" ry="7" fill="#c9a17a" opacity=".5"/>`,
-  sulky: () => EYES.side + NOSE + MOUTH.frown + BLUSH(0.9, '#ff9fae'),
+    `<ellipse cx="214" cy="172" rx="13" ry="8" fill="#b89a7c" opacity=".5"/><ellipse cx="70" cy="60" rx="10" ry="7" fill="#b89a7c" opacity=".45"/>`,
+  sulky: () => EYES.side + NOSE + MOUTH.frown + BLUSH(0.85, '#eab2aa'),
   sick: () => EYES.x + NOSE + MOUTH.wavy +
-    `<g stroke="#9fb4ff" stroke-width="4" stroke-linecap="round"><path d="M112,30 L112,56"/><path d="M130,25 L130,60"/><path d="M148,24 L148,56"/><path d="M166,25 L166,60"/><path d="M184,30 L184,54"/></g>` +
-    `<path d="M162,226 L196,242" stroke="#b8c2c8" stroke-width="7" stroke-linecap="round"/><circle cx="199" cy="243" r="5.5" fill="#ff6b6b"/>`,
+    `<g stroke="#a9b6cf" stroke-width="4" stroke-linecap="round"><path d="M112,30 L112,56"/><path d="M130,25 L130,60"/><path d="M148,24 L148,56"/><path d="M166,25 L166,60"/><path d="M184,30 L184,54"/></g>` +
+    `<path d="M162,226 L196,242" stroke="#b9bfc3" stroke-width="7" stroke-linecap="round"/><circle cx="199" cy="243" r="5.5" fill="#c9625c"/>`,
+  back: () => '', // 뒤돌아 앉기 (삐졌을 때)
 };
 
 const EXTRAS = {
-  sleep: `<g class="zzz" font-family="Jua, sans-serif" fill="#8a9bd6"><text class="z1" x="236" y="40" font-size="38">Z</text><text class="z2" x="266" y="6" font-size="28">z</text><text class="z3" x="290" y="-22" font-size="21">z</text></g>`,
+  sleep: `<g class="zzz" font-family="Jua, sans-serif" fill="#8c97ad"><text class="z1" x="236" y="40" font-size="38">Z</text><text class="z2" x="266" y="6" font-size="28">z</text><text class="z3" x="290" y="-22" font-size="21">z</text></g>`,
   dirty: `<g class="flies"><g class="fly f1"><path d="M30,140 q5,-9 9,0 M39,140 q5,-9 9,0" ${st(2.5, '#9a9a9a')}/><circle cx="39" cy="143" r="4.5" ${ink}/></g>` +
     `<g class="fly f2"><path d="M262,170 q5,-9 9,0 M271,170 q5,-9 9,0" ${st(2.5, '#9a9a9a')}/><circle cx="271" cy="173" r="4.5" ${ink}/></g></g>` +
-    `<ellipse cx="104" cy="300" rx="13" ry="8" fill="#c9a17a" opacity=".5"/><ellipse cx="196" cy="372" rx="11" ry="7" fill="#c9a17a" opacity=".5"/>`,
-  sulky: `<g transform="translate(262 28)" ${st(5, '#ff5d73')}><path d="M-13,-4 Q-4,-4 -4,-13"/><path d="M4,-13 Q4,-4 13,-4"/><path d="M13,4 Q4,4 4,13"/><path d="M-4,13 Q-4,4 -13,4"/></g>`,
-  sick: `<path d="M262,52 C270,64 272,72 266,78 C260,82 254,76 256,68 C257,62 260,58 262,52 Z" fill="#bfe6ff" stroke="#7cc0ea" stroke-width="2.5"/>`,
-  sleepy: `<g fill="#8a9bd6" font-family="Jua, sans-serif"><text x="244" y="34" font-size="26" opacity=".8">...</text></g>`,
+    `<ellipse cx="104" cy="300" rx="13" ry="8" fill="#b89a7c" opacity=".45"/><ellipse cx="196" cy="372" rx="11" ry="7" fill="#b89a7c" opacity=".45"/>`,
+  sulky: `<g transform="translate(262 28)" ${st(5, '#c9625c')}><path d="M-13,-4 Q-4,-4 -4,-13"/><path d="M4,-13 Q4,-4 13,-4"/><path d="M13,4 Q4,4 4,13"/><path d="M-4,13 Q-4,4 -13,4"/></g>`,
+  back: `<g transform="translate(250 22)" ${st(5, '#c9625c')}><path d="M-13,-4 Q-4,-4 -4,-13"/><path d="M4,-13 Q4,-4 13,-4"/><path d="M13,4 Q4,4 4,13"/><path d="M-4,13 Q-4,4 -13,4"/></g>`,
+  sick: `<path d="M262,52 C270,64 272,72 266,78 C260,82 254,76 256,68 C257,62 260,58 262,52 Z" fill="#d6e6ee" stroke="#9bb8c6" stroke-width="2.5"/>`,
+  sleepy: `<g fill="#8c97ad" font-family="Jua, sans-serif"><text x="244" y="34" font-size="26" opacity=".8">...</text></g>`,
 };
 
-// ---------- 착용 아이템 ----------
+// ---------- 착용 아이템 (차분한 색) ----------
 const heart = (x, y, s, fill) =>
   `<path transform="translate(${x} ${y}) scale(${s})" d="M0,3 C0,-1.5 -6,-2 -6,2.5 C-6,5.5 -2.5,7.5 0,10 C2.5,7.5 6,5.5 6,2.5 C6,-2 0,-1.5 0,3 Z" fill="${fill}" ${outline(4 / s)}/>`;
 
 export const WEARABLES = {
   // 머리
-  hat_ribbon: `<g transform="translate(228 20) rotate(14)"><path d="M0,0 C-14,-20 -34,-10 -30,6 C-27,18 -10,12 0,0 Z" fill="#ffa3bd" ${outline()}/><path d="M0,0 C14,-20 34,-10 30,6 C27,18 10,12 0,0 Z" fill="#ffa3bd" ${outline()}/><path d="M-4,4 L-12,24 M4,4 L12,24" ${st(5, '#ff7fa3')}/><circle r="8" fill="#ff7fa3" ${outline()}/></g>`,
-  hat_flower: `<g transform="translate(66 30)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * 12).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * 12).toFixed(1)}" r="10" fill="#fff3a6" ${outline(3.5)}/>`).join('')}<circle r="8" fill="#ffb347" ${outline(3.5)}/></g>`,
-  hat_beanie: `<g><path d="M92,22 C88,-34 212,-34 208,22 Z" fill="#a8e6cf" ${outline()}/><path d="M118,-10 L118,16 M150,-20 L150,16 M182,-10 L182,16" ${st(3, '#7fcfae')}/><rect x="84" y="6" width="132" height="24" rx="12" fill="#7fd4b3" ${outline()}/><circle cx="150" cy="-34" r="15" fill="#fff" ${outline()}/></g>`,
-  hat_strawberry: `<g><path d="M96,22 C92,-30 208,-30 204,22 Z" fill="#ff6b81" ${outline()}/>${[[118, -4], [140, -14], [164, -12], [186, -2], [130, 10], [156, 4], [178, 12], [108, 12]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="4.5" fill="#ffe08a"/>`).join('')}<path d="M150,-22 L134,-34 L146,-30 L150,-44 L154,-30 L166,-34 Z" fill="#7ccf6b" ${outline(3.5)}/><path d="M150,-40 C152,-50 158,-54 162,-54" ${st(4, '#5aa84a')}/></g>`,
-  hat_crown: `<g><path d="M110,18 L104,-26 L128,-6 L150,-38 L172,-6 L196,-26 L190,18 Z" fill="#ffd76a" ${outline()}/><circle cx="150" cy="2" r="7" fill="#ff7fa3" ${outline(3)}/><circle cx="124" cy="8" r="5" fill="#8ecbff" ${outline(3)}/><circle cx="176" cy="8" r="5" fill="#8ecbff" ${outline(3)}/><circle cx="104" cy="-28" r="5" fill="#ffd76a" ${outline(3)}/><circle cx="150" cy="-40" r="5" fill="#ffd76a" ${outline(3)}/><circle cx="196" cy="-28" r="5" fill="#ffd76a" ${outline(3)}/></g>`,
-  hat_party: `<g transform="rotate(10 150 10)"><path d="M118,18 L150,-58 L182,18 Z" fill="#c9b8ff" ${outline()}/><path d="M131,-12 L169,-12 M124,4 L176,4 M140,-34 L160,-34" ${st(6, '#ffe08a')}/><circle cx="150" cy="-60" r="10" fill="#ff8fab" ${outline()}/></g>`,
-  hat_santa: `<g><path d="M96,18 C100,-34 160,-54 212,-36 C230,-28 244,-10 246,10 L232,12 C228,-4 220,-12 204,-12 C206,0 208,10 208,18 Z" fill="#ff5d6c" ${outline()}/><rect x="86" y="4" width="132" height="24" rx="12" fill="#fff" ${outline()}/><circle cx="242" cy="16" r="13" fill="#fff" ${outline()}/></g>`,
-  hat_heart: `<g><path d="M52,52 C74,-8 226,-8 248,52" ${st(9, '#ff7fa3')}/><path d="M112,6 C108,-6 104,-14 100,-22 M188,6 C192,-6 196,-14 200,-22" ${st(3.5)}/>${heart(100, -38, 2.4, '#ff7fa3')}${heart(200, -38, 2.4, '#ff7fa3')}</g>`,
+  hat_ribbon: `<g transform="translate(228 20) rotate(14)"><path d="M0,0 C-14,-20 -34,-10 -30,6 C-27,18 -10,12 0,0 Z" fill="#dba9ab" ${outline()}/><path d="M0,0 C14,-20 34,-10 30,6 C27,18 10,12 0,0 Z" fill="#dba9ab" ${outline()}/><path d="M-4,4 L-12,24 M4,4 L12,24" ${st(5, '#c4878b')}/><circle r="8" fill="#c4878b" ${outline()}/></g>`,
+  hat_flower: `<g transform="translate(66 30)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * 12).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * 12).toFixed(1)}" r="10" fill="#f1e4b3" ${outline(3.5)}/>`).join('')}<circle r="8" fill="#d9a95a" ${outline(3.5)}/></g>`,
+  hat_beanie: `<g><path d="M92,22 C88,-34 212,-34 208,22 Z" fill="#b3c4a8" ${outline()}/><path d="M118,-10 L118,16 M150,-20 L150,16 M182,-10 L182,16" ${st(3, '#98ab8c')}/><rect x="84" y="6" width="132" height="24" rx="12" fill="#98ab8c" ${outline()}/><circle cx="150" cy="-34" r="15" fill="#fff" ${outline()}/></g>`,
+  hat_cap: `<g><path d="M96,24 C92,-30 208,-30 204,24 Z" fill="#7d8fa3" ${outline()}/><path d="M150,-26 L150,22" ${st(3, '#66788c')}/><circle cx="150" cy="-27" r="6" fill="#66788c" ${outline(3)}/><path d="M196,20 C222,14 252,18 262,28 C246,34 214,32 194,30 Z" fill="#66788c" ${outline()}/></g>`,
+  hat_strawberry: `<g><path d="M96,22 C92,-30 208,-30 204,22 Z" fill="#d47b72" ${outline()}/>${[[118, -4], [140, -14], [164, -12], [186, -2], [130, 10], [156, 4], [178, 12], [108, 12]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="4.5" fill="#f1dea2"/>`).join('')}<path d="M150,-22 L134,-34 L146,-30 L150,-44 L154,-30 L166,-34 Z" fill="#93b282" ${outline(3.5)}/><path d="M150,-40 C152,-50 158,-54 162,-54" ${st(4, '#74946a')}/></g>`,
+  hat_crown: `<g><path d="M110,18 L104,-26 L128,-6 L150,-38 L172,-6 L196,-26 L190,18 Z" fill="#e3c574" ${outline()}/><circle cx="150" cy="2" r="7" fill="#c98a8a" ${outline(3)}/><circle cx="124" cy="8" r="5" fill="#8fa8c4" ${outline(3)}/><circle cx="176" cy="8" r="5" fill="#8fa8c4" ${outline(3)}/><circle cx="104" cy="-28" r="5" fill="#e3c574" ${outline(3)}/><circle cx="150" cy="-40" r="5" fill="#e3c574" ${outline(3)}/><circle cx="196" cy="-28" r="5" fill="#e3c574" ${outline(3)}/></g>`,
+  hat_party: `<g transform="rotate(10 150 10)"><path d="M118,18 L150,-58 L182,18 Z" fill="#bcb3d6" ${outline()}/><path d="M131,-12 L169,-12 M124,4 L176,4 M140,-34 L160,-34" ${st(6, '#efdba6')}/><circle cx="150" cy="-60" r="10" fill="#dba9ab" ${outline()}/></g>`,
+  hat_santa: `<g><path d="M96,18 C100,-34 160,-54 212,-36 C230,-28 244,-10 246,10 L232,12 C228,-4 220,-12 204,-12 C206,0 208,10 208,18 Z" fill="#c9645d" ${outline()}/><rect x="86" y="4" width="132" height="24" rx="12" fill="#fff" ${outline()}/><circle cx="242" cy="16" r="13" fill="#fff" ${outline()}/></g>`,
+  hat_heart: `<g><path d="M52,52 C74,-8 226,-8 248,52" ${st(9, '#cf8f95')}/><path d="M112,6 C108,-6 104,-14 100,-22 M188,6 C192,-6 196,-14 200,-22" ${st(3.5)}/>${heart(100, -38, 2.4, '#cf8f95')}${heart(200, -38, 2.4, '#cf8f95')}</g>`,
   // 목
-  neck_scarf: `<g><path d="M72,234 C100,256 200,256 228,234 L234,252 C202,278 98,278 66,252 Z" fill="#ff7b8a" ${outline()}/><path d="M86,250 L92,262 M110,256 L114,268 M136,259 L138,271 M164,259 L162,271 M190,256 L186,268 M214,250 L208,262" ${st(4, '#fff')}/><path d="M184,262 L192,314 L216,310 L206,258 Z" fill="#ff7b8a" ${outline()}/><path d="M192,314 L190,322 M200,313 L199,322 M208,312 L209,320" ${st(4)}/></g>`,
-  neck_bow: `<g transform="translate(150 260)"><path d="M0,0 L-30,-16 L-30,16 Z" fill="#8ecbff" ${outline()}/><path d="M0,0 L30,-16 L30,16 Z" fill="#8ecbff" ${outline()}/><circle r="8" fill="#5fb0f0" ${outline()}/></g>`,
-  neck_bell: `<g><path d="M76,242 C110,262 190,262 224,242" ${st(10, '#ff7fa3')}/><circle cx="150" cy="268" r="13" fill="#ffd76a" ${outline()}/><path d="M138,268 L162,268" ${st(3)}/><circle cx="150" cy="274" r="3" ${ink}/></g>`,
+  neck_scarf: `<g><path d="M72,234 C100,256 200,256 228,234 L234,252 C202,278 98,278 66,252 Z" fill="#b86e64" ${outline()}/><path d="M86,250 L92,262 M110,256 L114,268 M136,259 L138,271 M164,259 L162,271 M190,256 L186,268 M214,250 L208,262" ${st(4, '#f3ece4')}/><path d="M184,262 L192,314 L216,310 L206,258 Z" fill="#b86e64" ${outline()}/><path d="M192,314 L190,322 M200,313 L199,322 M208,312 L209,320" ${st(4)}/></g>`,
+  neck_bow: `<g transform="translate(150 260)"><path d="M0,0 L-30,-16 L-30,16 Z" fill="#9bb0c6" ${outline()}/><path d="M0,0 L30,-16 L30,16 Z" fill="#9bb0c6" ${outline()}/><circle r="8" fill="#7d93a8" ${outline()}/></g>`,
+  neck_tie: `<g><path d="M140,252 L160,252 L156,266 L144,266 Z" fill="#5f7084" ${outline()}/><path d="M144,266 L156,266 L166,328 L150,344 L134,328 Z" fill="#6f8196" ${outline()}/><path d="M142,290 L158,282 M139,312 L161,302" ${st(3, '#8c9db0')}/></g>`,
+  neck_bell: `<g><path d="M76,242 C110,262 190,262 224,242" ${st(10, '#c4878b')}/><circle cx="150" cy="268" r="13" fill="#e3c574" ${outline()}/><path d="M138,268 L162,268" ${st(3)}/><circle cx="150" cy="274" r="3" ${ink}/></g>`,
   // 얼굴
-  face_blush: BLUSH(0.9, '#ffa8bf'),
+  face_blush: BLUSH(0.9, '#e8b0a6'),
   face_glasses: `<g ${st(4.5)}><circle cx="93" cy="98" r="23" fill="#ffffff" fill-opacity=".25"/><circle cx="209" cy="98" r="23" fill="#ffffff" fill-opacity=".25"/><path d="M116,96 Q151,84 186,96"/><path d="M70,94 L46,88 M232,94 L256,88"/></g>`,
-  face_sunglasses: `<g><rect x="62" y="80" width="62" height="38" rx="16" fill="#2f2a3a" ${outline()}/><rect x="178" y="80" width="62" height="38" rx="16" fill="#2f2a3a" ${outline()}/><path d="M124,94 Q151,84 178,94" ${st(5)}/><path d="M74,90 L88,90 M190,90 L204,90" ${st(4, '#ffffff')} opacity=".7"/></g>`,
+  face_sunglasses: `<g><rect x="62" y="80" width="62" height="38" rx="16" fill="#2f2c2a" ${outline()}/><rect x="178" y="80" width="62" height="38" rx="16" fill="#2f2c2a" ${outline()}/><path d="M124,94 Q151,84 178,94" ${st(5)}/><path d="M74,90 L88,90 M190,90 L204,90" ${st(4, '#ffffff')} opacity=".6"/></g>`,
+  face_mustache: `<path d="M150,215 C141,208 127,209 119,219 C127,217 135,219 141,223 C146,224 149,220 150,217 C151,220 154,224 159,223 C165,219 173,217 181,219 C173,209 159,208 150,215 Z" ${ink} ${outline(3)}/>`,
 };
 
 const TUFT = `<path d="M140,12 C136,-6 154,-10 152,2 C151,8 160,8 163,-2" ${st(6)}/>`;
@@ -130,17 +141,19 @@ const STAGE_SCALE = [0.8, 0.9, 1];
 export function petSVG({ mood = 'normal', stage = 2, equip = {}, cls = '' } = {}) {
   const k = STAGE_SCALE[stage] ?? 1;
   const faceFn = FACES[mood] || FACES.normal;
-  const tilt = mood === 'sulky' ? 'rotate(-5 150 245)' : mood === 'sleep' ? 'rotate(3 150 245)' : mood === 'sick' ? 'rotate(3 150 245)' : '';
-  const headTint = mood === 'sick' ? '#eef1ff' : '#ffffff';
+  const isBack = mood === 'back';
+  const tilt = mood === 'sulky' ? 'rotate(-5 150 245)' : mood === 'sleep' || mood === 'sick' ? 'rotate(3 150 245)' : '';
+  const headTint = mood === 'sick' ? '#eef0f4' : '#ffffff';
   const head = equip.head && WEARABLES[equip.head] ? WEARABLES[equip.head] : stage === 0 ? TUFT : '';
-  const neck = equip.neck ? WEARABLES[equip.neck] || '' : '';
-  const faceAcc = equip.face && !(mood === 'happy' && equip.face === 'face_blush') ? WEARABLES[equip.face] || '' : '';
+  const neck = !isBack && equip.neck ? WEARABLES[equip.neck] || '' : '';
+  const faceAcc = !isBack && equip.face && !(mood === 'happy' && equip.face === 'face_blush') ? WEARABLES[equip.face] || '' : '';
 
   return `<svg class="ganadi mood-${mood} ${cls}" viewBox="-24 -66 348 520" xmlns="http://www.w3.org/2000/svg">
 <g transform="translate(150 450) scale(${k}) translate(-150 -450)">
 <g class="breath">
-<g class="tail"><path d="${TAIL_FILL}" fill="#fff"/><path d="${TAIL_LINE}" ${st(7)}/></g>
+${isBack ? '' : `<g class="tail"><path d="${TAIL_FILL}" fill="#fff"/><path d="${TAIL_LINE}" ${st(7)}/></g>`}
 <g class="body"><path d="${BODY_FILL}" fill="#fff"/>${BODY_LINES.map((d) => `<path d="${d}" ${st(7)}/>`).join('')}</g>
+${isBack ? BACK_TAIL : ''}
 <g class="headgrp" transform="${tilt}">
 <path d="${HEAD_FILL}" fill="${headTint}"/>
 ${HEAD_LINES.map((d) => `<path d="${d}" ${st(7.5)}/>`).join('')}
@@ -154,12 +167,18 @@ ${EXTRAS[mood] || ''}
 </svg>`;
 }
 
-/** 캔버스 미니게임용 이미지 */
-export function petImage(opts) {
-  const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(petSVG(opts));
-  return img;
+/**
+ * 3D용: 얼굴만 (코 빼고) 그린 SVG. 머리 앞면에 붙이는 그림이라 (150,140)을 가운데로 280칸만 쓴다.
+ * blink: 눈 감은 순간, chew: 씹는 중 입 다문 순간
+ */
+export function faceSVG(mood = 'normal', { acc = null, blink = false, chew = false } = {}) {
+  let f = (FACES[mood] || FACES.normal)().replace(NOSE, '');
+  if (blink) f = f.replace(EYES.open, EYES.closed);
+  if (chew) f = f.replace(MOUTH.chew, MOUTH.sleep);
+  const extra = mood !== 'back' && acc && !(mood === 'happy' && acc === 'face_blush') ? WEARABLES[acc] || '' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 280 280" width="512" height="512">${f}${extra}</svg>`;
 }
+export { EXTRAS, INK };
 
 /** 바뀐 경우에만 다시 그리기 (애니메이션 끊김 방지) */
 export function mountPet(el, opts) {

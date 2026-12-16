@@ -4,9 +4,10 @@ import { openSheet, beep, toast, confirmBox, esc } from './ui.js';
 import { petSVG } from './pet.js';
 
 export const ITEMS = [
-  { id: 'hat_ribbon', slot: 'head', name: '핑크 리본', price: 40, ico: '🎀' },
-  { id: 'hat_flower', slot: 'head', name: '꽃핀', price: 40, ico: '🌼' },
+  { id: 'hat_ribbon', slot: 'head', name: '리본', price: 40, ico: '🎀' },
+  { id: 'hat_flower', slot: 'head', name: '들꽃 핀', price: 40, ico: '🌼' },
   { id: 'hat_beanie', slot: 'head', name: '털모자', price: 80, ico: '🧶' },
+  { id: 'hat_cap', slot: 'head', name: '야구모자', price: 90, ico: '🧢' },
   { id: 'hat_strawberry', slot: 'head', name: '딸기 모자', price: 120, ico: '🍓' },
   { id: 'hat_crown', slot: 'head', name: '왕관', price: 220, ico: '👑' },
   { id: 'hat_party', slot: 'head', name: '생일 고깔', price: 0, ico: '🥳', special: '생일 선물' },
@@ -14,18 +15,20 @@ export const ITEMS = [
   { id: 'hat_heart', slot: 'head', name: '하트 머리띠', price: 0, ico: '💗', special: '100일 단위 기념일 선물' },
 
   { id: 'neck_bow', slot: 'neck', name: '나비넥타이', price: 50, ico: '🦋' },
-  { id: 'neck_scarf', slot: 'neck', name: '빨간 목도리', price: 60, ico: '🧣' },
+  { id: 'neck_scarf', slot: 'neck', name: '목도리', price: 60, ico: '🧣' },
+  { id: 'neck_tie', slot: 'neck', name: '넥타이', price: 70, ico: '👔' },
   { id: 'neck_bell', slot: 'neck', name: '방울 목걸이', price: 70, ico: '🔔' },
 
   { id: 'face_blush', slot: 'face', name: '볼터치', price: 30, ico: '☺️' },
   { id: 'face_glasses', slot: 'face', name: '동글 안경', price: 60, ico: '👓' },
   { id: 'face_sunglasses', slot: 'face', name: '선글라스', price: 90, ico: '🕶️' },
+  { id: 'face_mustache', slot: 'face', name: '콧수염', price: 80, ico: '🥸' },
 
-  { id: 'bg_basic', slot: 'bg', name: '포근한 방', price: 0, ico: '🏠' },
-  { id: 'bg_pink', slot: 'bg', name: '딸기우유 방', price: 100, ico: '🍼' },
-  { id: 'bg_mint', slot: 'bg', name: '민트초코 방', price: 100, ico: '🍫' },
-  { id: 'bg_sky', slot: 'bg', name: '구름 방', price: 150, ico: '☁️' },
-  { id: 'bg_sakura', slot: 'bg', name: '벚꽃 방', price: 180, ico: '🌸' },
+  { id: 'bg_basic', slot: 'bg', name: '오트밀 방', price: 0, ico: '🏠' },
+  { id: 'bg_sage', slot: 'bg', name: '세이지 방', price: 100, ico: '🌿' },
+  { id: 'bg_dawn', slot: 'bg', name: '새벽 방', price: 120, ico: '🌫️' },
+  { id: 'bg_studio', slot: 'bg', name: '작업실', price: 150, ico: '🎨' },
+  { id: 'bg_library', slot: 'bg', name: '서재', price: 180, ico: '📚' },
   { id: 'bg_night', slot: 'bg', name: '별빛 방', price: 200, ico: '🌌' },
 
   { id: 'f_plant', slot: 'floorL', name: '화분', price: 40, ico: '🪴' },

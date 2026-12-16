@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko" class="mode-3d">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f3eee6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="가나디">
+  <meta name="robots" content="noindex, nofollow">
+  <title>가나디 키우기 (3D 시험판)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- 3D 시험판: 게임 코드는 2D와 똑같이 쓰고, 방·가나디 그리는 부분(wander.js)만 3D 버전으로 바꿔 끼운다 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "./js/wander.js": "./js/wander3d.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="dday-btn" class="chip chip-dday" aria-label="기념일 보기">
+        <span id="nick-label">전용</span><b id="dday-label">D+1</b>
+      </button>
+      <div class="topbar-right">
+        <div class="chip chip-coin"><span class="coin">🪙</span><b id="coin-label">0</b></div>
+        <button class="icon-btn" id="letter-btn" aria-label="편지함">💌<i class="badge" id="letter-badge" hidden></i></button>
+        <button class="icon-btn" id="shop-btn" aria-label="꾸미기 상점">🛍️</button>
+        <button class="icon-btn" id="settings-btn" aria-label="설정">⚙️</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="가나디 상태">
+      <div class="stat" data-k="hunger"><span class="stat-ico">🍚</span><span class="stat-name">배부름</span><div class="bar"><i></i></div></div>
+      <div class="stat" data-k="happy"><span class="stat-ico">🙂</span><span class="stat-name">기분</span><div class="bar"><i></i></div></div>
+      <div class="stat" data-k="clean"><span class="stat-ico">🫧</span><span class="stat-name">청결</span><div class="bar"><i></i></div></div>
+      <div class="stat" data-k="energy"><span class="stat-ico">⚡</span><span class="stat-name">에너지</span><div class="bar"><i></i></div></div>
+      <div class="love-row">
+        <span class="stat-ico">🐾</span><span class="stat-name">애정도 <b id="level-label">Lv.1</b></span>
+        <div class="bar bar-love"><i></i></div>
+        <span class="love-next" id="love-next"></span>
+      </div>
+    </section>
+
+    <main id="room" class="room bg-basic">
+      <canvas id="three" aria-label="가나디 방 (3D)"></canvas>
+      <div class="loading3d" id="loading3d">방 꾸미는 중…</div>
+      <!-- 아래는 2D용 자리 (3D에서는 숨김). 게임 코드가 그대로 쓰도록 남겨 둠 -->
+      <div class="wall"></div>
+      <div class="window" id="window"><i class="sky-obj"></i><b></b></div>
+      <div class="floor"></div>
+      <div class="furn" data-slot="ceil"></div>
+      <div class="furn" data-slot="wallL"></div>
+      <div class="furn" data-slot="wallR"></div>
+      <div class="furn" data-slot="floorL"></div>
+      <div class="furn" data-slot="floorR"></div>
+      <div id="event-banner" class="event-banner" hidden></div>
+      <div id="bowl" class="bowl">🥣</div>
+      <div id="poops"></div>
+      <div id="pet-wrap" class="pet-wrap">
+        <div id="bubble" class="bubble"></div>
+        <div id="pet" class="pet"><div class="pet-pose"><div id="pet-svg" class="pet-svg"></div></div></div>
+        <div class="pet-shadow"></div>
+      </div>
+      <div id="night" class="night"></div>
+      <div id="fx" class="fx"></div>
+      <div id="stage-label" class="stage-label"></div>
+      <a class="mode-link" href="./">2D로 보기</a>
+    </main>
+
+    <nav class="actions" aria-label="돌보기">
+      <button class="act" data-act="feed"><span>🍚</span>밥</button>
+      <button class="act" data-act="snack"><span>🦴</span>간식</button>
+      <button class="act" data-act="play"><span>🎾</span>놀이</button>
+      <button class="act" data-act="wash"><span>🛁</span>씻기</button>
+      <button class="act" data-act="sleep"><span id="sleep-ico">🌙</span><em id="sleep-label">재우기</em></button>
+      <button class="act" data-act="poop"><span>🧹</span>치우기</button>
+    </nav>
+  </div>
+
+  <section id="splash" class="splash">
+    <div class="splash-badge" id="splash-badge">전용</div>
+    <div class="splash-pet" id="splash-pet"></div>
+    <h1 id="splash-title">가나디 키우기</h1>
+    <p class="splash-dday" id="splash-dday"></p>
+    <button id="start-btn" class="btn btn-primary btn-big">시작하기</button>
+  </section>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop"></div>
+    <div class="sheet-panel">
+      <div class="sheet-head"><h2 id="sheet-title"></h2><button class="sheet-close" aria-label="닫기">✕</button></div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
