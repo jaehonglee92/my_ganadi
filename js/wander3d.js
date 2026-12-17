@@ -882,11 +882,6 @@ function buildDog() {
   blob(d.earL, [0.44, 0.35, 0.13], [-0.42, -0.36, 0], [0, 0.25, 0.78]);
   d.earR = group(d.head, [0.46, 0.84, 0.02]);
   blob(d.earR, [0.44, 0.35, 0.13], [0.42, -0.36, 0], [0, -0.25, -0.78]);
-  // 아기 때 머리털 한 가닥
-  d.tuft = mesh(new THREE.TorusGeometry(0.1, 0.028, 8, 20, Math.PI * 1.6), new THREE.MeshStandardMaterial({ color: INK, roughness: 0.6 }));
-  d.tuft.position.set(0.02, 1.13, 0.05);
-  d.tuft.rotation.set(0, 0, 0.6);
-  d.head.add(d.tuft);
   // 입에 문 공
   d.carry = makeBall();
   d.carry.position.set(0.12, -0.68, 0.74);
@@ -1076,7 +1071,6 @@ function animateDog(dt, time) {
   const sway = Math.sin(time * 1.7) * 0.03;
   d.earL.rotation.z = droop + flap + sway;
   d.earR.rotation.z = -(droop + flap + sway);
-  d.tuft.visible = s.stage === 0;
   const socks = s.equip.feet === 'feet_sleepsocks';
   if (d.socksOn !== socks) {
     d.socksOn = socks;

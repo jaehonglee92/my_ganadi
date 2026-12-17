@@ -8,6 +8,8 @@ import { W, BOWL_X, TUB_X, goTo, lock, interrupt, stop, toss, xPct } from './wan
 const SNACK_LIMIT = 5;
 const PET_LOVE_LIMIT = 12;
 const PLAY_PAY_LIMIT = 6; // 하루에 코인 주는 놀이 횟수
+const FEED_ENERGY = 10; // 밥 먹으면 차는 에너지
+const SNACK_ENERGY = 6; // 간식 먹으면 차는 에너지
 const SNACKS = [['🦴', '개껌'], ['🍪', '강아지 쿠키'], ['🍓', '딸기'], ['🧀', '치즈'], ['🍠', '고구마']];
 const R = (a, b) => a + Math.random() * (b - a);
 
@@ -80,6 +82,7 @@ export async function feed() {
   if (s.stats.hunger >= 92) { interrupt(); say(line('full')); beep('no'); petAnim('wiggle'); return; }
   addStat('hunger', 35);
   addStat('happy', 4);
+  addStat('energy', FEED_ENERGY);
   s.coins += 3;
   scheduleIfNeededPoop(s);
   done();
@@ -108,6 +111,7 @@ export async function snack() {
   s.daily.snacks++;
   addStat('hunger', 8);
   addStat('happy', 14);
+  addStat('energy', SNACK_ENERGY);
   const wasSulky = s.sulk > 0;
   s.sulk = 0;
   done();
