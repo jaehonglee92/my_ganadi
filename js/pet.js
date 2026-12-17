@@ -206,6 +206,52 @@ export function faceSVG(mood = 'normal', { acc = null, brow = null, blink = fals
 }
 export { EXTRAS, INK };
 
+// ---------- 꼬똥 드 툴레아 인형 아이콘 (상점 · 2D 방) ----------
+// 동글동글 복슬복슬한 네 발 강아지: 솜뭉치 같은 몸, 베이지색 늘어진 귀, 까만 눈, 발그레한 볼, 위로 말린 꼬리
+export const COTON_ICO = (() => {
+  const LINE = '#8a6a58', fur = '#fffdf8', ear = '#ecd8b6', earHair = '#cfb38a', dark = '#2f2522';
+  const n2 = (v) => +v.toFixed(1);
+  // 솜털 테두리: 타원 둘레를 따라 작은 봉우리를 이어 그린다 (봉우리 크기는 번갈아 조금씩 다르게)
+  const fluff = (cx, cy, rx, ry, n, b) => {
+    const pt = (a, k) => `${n2(cx + (rx + k) * Math.cos(a))},${n2(cy + (ry + k) * Math.sin(a))}`;
+    let d = `M${pt(0, 0)}`;
+    for (let i = 1; i <= n; i++) d += `Q${pt(((i - 0.5) / n) * Math.PI * 2, b * (i % 2 ? 1 : 0.7))} ${pt((i / n) * Math.PI * 2, 0)}`;
+    return d + 'Z';
+  };
+  const line = (w = 1.7) => `stroke="${LINE}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const blob = (d, fill = fur) => `<path d="${d}" fill="${fill}" ${line()}/>`;
+  const hair = (d, c = LINE, o = 0.45, w = 1.1) => `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const mirror = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${n2(64 - x)},${y}`);
+  const earL = 'M19.5,12.5 C14.5,13 10.5,18 9,24 C8,28.5 8.6,32.5 10.4,35.6 Q11.8,37.6 13.3,36 Q14.8,37.8 16.3,35.8 Q18,36.2 18.6,33.8 C19.6,27.5 20.6,19 19.5,12.5 Z';
+  const earLine = 'M14,19.5 C12.2,24 11.8,29 12.8,33.2';
+  const legL = 'M21.5,51 L21.5,59.8 C21.5,64 28.9,64 28.9,59.8 L28.9,51 Z';
+  const backL = 'M13.4,51 L13.4,58.6 C13.4,62.4 20.4,62.4 20.4,58.6 L20.4,51 Z';
+  return `<svg viewBox="0 0 64 64" width="1.15em" height="1.15em" style="vertical-align:-0.15em" aria-hidden="true">` +
+    // 꼬리: 몸 뒤에서 오른쪽 위로 복슬하게 올라감
+    `<g transform="rotate(35 54 37)">${blob(fluff(54, 37, 4.4, 7.4, 10, 2.2))}</g>` +
+    // 뒷다리 · 앞다리 (윗부분은 몸 털에 덮임)
+    blob(backL) + blob(mirror(backL)) + blob(legL) + blob(mirror(legL)) +
+    hair('M25.2,60.6 L25.2,62.4') + hair(mirror('M25.2,60.6 L25.2,62.4')) +
+    // 몸: 솜뭉치처럼 동그랗고 통통하게
+    blob(fluff(32, 45.5, 19.5, 13.6, 16, 2.2)) +
+    hair('M23.5,48 q1.6,1.8 3.2,0') + hair('M37.3,50 q1.6,1.8 3.2,0') + hair('M30.4,54 q1.6,1.8 3.2,0') + hair('M18.2,44 q1,1.6 2.6,0.6') + hair('M43.2,43.4 q1.4,1.4 2.6,-0.2') +
+    // 머리: 크고 동그란 솜털 머리
+    blob(fluff(32, 24.5, 17.5, 14.8, 18, 2.2)) +
+    hair('M26.8,13.8 q2,-1.6 4,-0.2') + hair('M33.4,13.4 q2,-1.2 3.8,0.4') +
+    // 귀: 머리 옆에 축 늘어진 베이지색 귀
+    blob(earL, ear) + blob(mirror(earL), ear) +
+    hair(earLine, earHair, 0.9) + hair(mirror(earLine), earHair, 0.9) +
+    // 얼굴: 볼록한 주둥이 털 · 발그레한 볼 · 반짝이는 까만 눈 · 작은 코 · 웃는 입
+    `<ellipse cx="32" cy="32.2" rx="6.6" ry="4.5" fill="#fbf4ea"/>` +
+    hair('M28,37.2 q4,2 8,0', LINE, 0.3) +
+    `<ellipse cx="21.3" cy="30.4" rx="3.4" ry="2" fill="#f6b0aa" fill-opacity=".6"/><ellipse cx="42.7" cy="30.4" rx="3.4" ry="2" fill="#f6b0aa" fill-opacity=".6"/>` +
+    `<circle cx="25.6" cy="25.6" r="2.7" fill="${dark}"/><circle cx="38.4" cy="25.6" r="2.7" fill="${dark}"/>` +
+    `<circle cx="26.5" cy="24.6" r="0.95" fill="#fff"/><circle cx="39.3" cy="24.6" r="0.95" fill="#fff"/>` +
+    `<ellipse cx="32" cy="30.4" rx="2.5" ry="1.9" fill="${dark}"/><ellipse cx="31.3" cy="29.8" rx="0.8" ry="0.45" fill="#fff" fill-opacity=".6"/>` +
+    `<path d="M32,32.2 L32,33.3 M29.5,33.2 q1.25,1.4 2.5,0.1 q1.25,1.3 2.5,-0.1" fill="none" ${line(1.1)}/>` +
+    `</svg>`;
+})();
+
 /** 바뀐 경우에만 다시 그리기 (애니메이션 끊김 방지) */
 export function mountPet(el, opts) {
   const key = JSON.stringify(opts);

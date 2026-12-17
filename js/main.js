@@ -115,9 +115,13 @@ function render() {
   room.className = `room ${s.equip.bg.replace('_', '-')}${s.sleeping ? ' sleeping' : ''}`;
   for (const slot of FURN_SLOTS) {
     const el = $(`.furn[data-slot="${slot}"]`);
-    const it = s.equip[slot] && itemById(s.equip[slot]);
-    const ico = it ? it.ico : '';
-    if (el.textContent !== ico) el.textContent = ico;
+    // 아이콘은 이모지 또는 SVG (꼬똥 인형) → 바뀔 때만 다시 넣음
+    const id = s.equip[slot] || '';
+    if (el.dataset.id !== id) {
+      el.dataset.id = id;
+      const it = id && itemById(id);
+      el.innerHTML = it ? it.ico : '';
+    }
   }
   renderPoops(s);
 

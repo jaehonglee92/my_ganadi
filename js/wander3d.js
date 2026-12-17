@@ -6,6 +6,7 @@ import { $, say, hooks } from './ui.js';
 import { line } from './couple.js';
 import { faceSVG, petSVG, EXTRAS, INK } from './pet.js';
 import { currentMood } from './actions.js';
+import { initItems3D, buildHat, buildNeck, buildFurn, FURN_SLOTS, THEMES, paintWall, paintFloor, HEAD_R, HEAD_P, TORSO_R } from './items3d.js';
 
 let THREE = null; // 처음에 화면이 빨리 뜨도록 three.js는 나중에 불러온다
 
@@ -401,6 +402,7 @@ function setup() {
   lamp.position.set(toX(BED.x, toZ(BED.y)) + 0.6, 1.3, toZ(BED.y) + 0.7);
   scene.add(lamp);
 
+  initItems3D(THREE, { mat, mesh, canvasTex, back: ROOM.back });
   buildRoom();
   dog = buildDog();
   if (location.search.includes('debug')) window.__g3d = { renderer, scene, camera, draw, update };
@@ -524,6 +526,46 @@ function superGeo(rx, ry, rz, p, half = false) {
 }
 
 // =====================================================================
+// 꾸미기: 방 색(벽지·마루)과 쓰고 있는 아이템 (모자·목·가구)
+// =====================================================================
+let skin = null; // { id, floor, back, sides, trims }
+function paintRoom(id) {
+  const th = THEMES[id] || THEMES.bg_basic;
+  const depth = ROOM.front - ROOM.back;
+  const setMap = (m, tex) => { m.material.map?.dispose(); m.material.map = tex; m.material.needsUpdate = true; };
+  setMap(skin.floor, canvasTex(512, 512, (g, w, h) => paintFloor(g, w, h, th), [ROOM.w / 2.3, depth / 4.6]));
+  setMap(skin.back, canvasTex(128, 128, (g, w, h) => paintWall(g, w, h, th), [ROOM.w / 0.75, ROOM.h / 0.75]));
+  for (const w of skin.sides) setMap(w, canvasTex(128, 128, (g, cw, ch) => paintWall(g, cw, ch, th), [depth / 0.75, ROOM.h / 0.75]));
+  for (const t of skin.trims) t.material.color.set(th.trim);
+  scene.background.set(th.wall);
+  skin.id = id || null;
+  lastDraw = 0;
+}
+
+const worn = {}; // 자리 → { id, o: 지금 보이는 물건 }
+const made = new Map(); // 아이템 id → 한 번 만든 물건 (다시 쓰면 그대로 꺼내 씀)
+/** 자리(slot)에 아이템 id를 보이게. 없으면 숨김. 보이는 물건을 돌려줌 */
+function wearOn(slot, id, parent, build) {
+  id = id || null;
+  const cur = worn[slot];
+  if (cur && cur.id === id) return cur.o;
+  if (cur?.o) cur.o.visible = false;
+  let o = null;
+  if (id) {
+    o = made.get(id);
+    if (o === undefined) {
+      try { o = build(id); } catch (e) { console.warn('3D 아이템', id, e); o = null; }
+      if (o) parent.add(o);
+      made.set(id, o);
+    }
+    if (o) o.visible = true;
+  }
+  worn[slot] = { id, o };
+  lastDraw = 0;
+  return o;
+}
+
+// =====================================================================
 // 방
 // =====================================================================
 function buildRoom() {
@@ -535,50 +577,31 @@ function buildRoom() {
   const depth = ROOM.front - ROOM.back;
   const zMid = (ROOM.front + ROOM.back) / 2;
 
-  // 바닥: 나무 마루
-  const floorTex = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = C.floor;
-    g.fillRect(0, 0, w, h);
-    const n = 4, pw = w / n;
-    for (let i = 0; i < n; i++) {
-      g.fillStyle = `rgba(255,250,240,${(0.02 + Math.random() * 0.07).toFixed(3)})`;
-      g.fillRect(i * pw, 0, pw, h);
-      g.strokeStyle = 'rgba(120,90,60,0.07)';
-      g.lineWidth = 1.5;
-      for (let k = 0; k < 6; k++) {
-        const x = i * pw + 10 + Math.random() * (pw - 20);
-        g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 7, h * 0.3, x - 7, h * 0.7, x, h); g.stroke();
-      }
-      g.fillStyle = C.plank;
-      g.fillRect(i * pw, 0, 5, h);
-      g.fillRect(i * pw, ((i * 0.37) % 1) * h + 30, pw, 4);
-    }
-  }, [ROOM.w / 2.3, depth / 4.6]);
-  const floor = mesh(new THREE.PlaneGeometry(ROOM.w, depth), mat('#ffffff', { map: floorTex, roughness: 0.8 }), { cast: false });
+  // 바닥(나무 마루) · 벽(벽지) · 걸레받이: 색과 무늬는 꾸미기 '방'에 따라 paintRoom()이 칠한다
+  const floor = mesh(new THREE.PlaneGeometry(ROOM.w, depth), mat('#ffffff', { roughness: 0.8 }), { cast: false });
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, zMid);
   scene.add(floor);
-
-  // 벽: 점무늬 벽지
-  const wallTex = (rx, ry) => canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = C.wall; g.fillRect(0, 0, w, h);
-    g.fillStyle = C.dot; g.beginPath(); g.arc(w / 2, h / 2, 6, 0, TAU); g.fill();
-  }, [rx, ry]);
-  const back = mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.h), mat('#ffffff', { map: wallTex(ROOM.w / 0.75, ROOM.h / 0.75), roughness: 1 }), { cast: false });
+  const back = mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.h), mat('#ffffff', { roughness: 1 }), { cast: false });
   back.position.set(0, ROOM.h / 2, ROOM.back);
   scene.add(back);
+  skin = { id: null, floor, back, sides: [], trims: [] };
   for (const side of [-1, 1]) {
-    const w = mesh(new THREE.PlaneGeometry(depth, ROOM.h), mat('#f4eee5', { map: wallTex(depth / 0.75, ROOM.h / 0.75), roughness: 1 }), { cast: false });
+    const w = mesh(new THREE.PlaneGeometry(depth, ROOM.h), mat('#f4eee5', { roughness: 1 }), { cast: false });
     w.rotation.y = -side * Math.PI / 2;
     w.position.set(side * ROOM.w / 2, ROOM.h / 2, zMid);
     scene.add(w);
     const trim = mesh(new THREE.BoxGeometry(0.08, 0.3, depth), mat(C.trim), { cast: false });
     trim.position.set(side * (ROOM.w / 2 - 0.04), 0.15, zMid);
     scene.add(trim);
+    skin.sides.push(w);
+    skin.trims.push(trim);
   }
   const trim = mesh(new THREE.BoxGeometry(ROOM.w, 0.3, 0.08), mat(C.trim), { cast: false });
   trim.position.set(0, 0.15, ROOM.back + 0.04);
   scene.add(trim);
+  skin.trims.push(trim);
+  paintRoom(G.s?.equip?.bg);
 
   buildWindow(C);
 
@@ -822,7 +845,7 @@ function buildDog() {
   d.bob = group(d.root);
   // 몸통 (팔·발·꼬리가 같이 움직임)
   d.torso = group(d.bob, [0, 0.92, 0]);
-  blob(d.torso, [0.8, 0.84, 0.72], [0, 0, 0]);
+  blob(d.torso, TORSO_R, [0, 0, 0]);
   d.armL = group(d.torso, [-0.6, 0.3, 0.12]);
   blob(d.armL, [0.17, 0.31, 0.19], [-0.08, -0.27, 0.05], [0, 0, -0.3], false);
   d.armR = group(d.torso, [0.6, 0.3, 0.12]);
@@ -854,7 +877,7 @@ function buildDog() {
   // 머리
   d.neck = group(d.bob, [0, 1.5, 0]);
   d.head = group(d.neck, [0, 0.89, 0.04]);
-  const HR = [0.9, 1.06, 0.82], HP = 2.35;
+  const HR = HEAD_R, HP = HEAD_P;
   const head = mesh(superGeo(...HR, HP), FUR);
   const headLine = new THREE.Mesh(superGeo(HR[0] + T, HR[1] + T, HR[2] + T, HP), INKM);
   d.head.add(head, headLine);
@@ -1077,6 +1100,8 @@ function animateDog(dt, time) {
     d.feetMesh.forEach((x) => (x.material = socks ? d.sockMat : FUR));
     d.cuffs.forEach((x) => (x.visible = socks));
   }
+  wearOn('head', s.equip.head, d.head, buildHat);
+  wearOn('neck', s.equip.neck, d.torso, buildNeck);
   d.carry.visible = carrying;
   d.shadow.scale.set(1 + f * 0.15, 1 + f * 0.6, 1);
   d.shadow.position.z = -f * 0.35;
@@ -1120,8 +1145,14 @@ function animateWorld(dt, time) {
   if (time - L.skyAt > 1) {
     L.skyAt = time;
     const h = new Date(now()).getHours();
-    const k = h >= 19 || h < 6 ? 'night' : h >= 16 ? 'evening' : 'day';
+    const k = h >= 19 || h < 6 || s.equip.bg === 'bg_night' ? 'night' : h >= 16 ? 'evening' : 'day';
     if (k !== L.sky) { L.sky = k; glass.material.map = skies[k]; }
+  }
+  // 꾸미기: 방 색 · 가구
+  if ((s.equip.bg || null) !== skin.id) { paintRoom(s.equip.bg); L.skyAt = -9; }
+  for (const slot of FURN_SLOTS) {
+    const o = wearOn(slot, s.equip[slot], scene, buildFurn);
+    if (o?.userData.tick) o.userData.tick(time);
   }
   L.dim = damp(L.dim, s.sleeping ? 1 : 0, 1.6, dt);
   L.night = damp(L.night, L.sky === 'night' ? 1 : 0, 1.6, dt);

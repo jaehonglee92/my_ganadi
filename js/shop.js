@@ -1,7 +1,7 @@
 // 꾸미기 상점: 모자 · 목 · 얼굴(+눈썹) · 발 · 방 · 가구
 import { G, save } from './state.js';
 import { openSheet, beep, toast, confirmBox, esc } from './ui.js';
-import { petSVG } from './pet.js';
+import { petSVG, COTON_ICO } from './pet.js';
 
 export const ITEMS = [
   { id: 'hat_ribbon', slot: 'head', name: '리본', price: 40, ico: '🎀' },
@@ -37,6 +37,7 @@ export const ITEMS = [
 
   { id: 'f_plant', slot: 'floorL', name: '화분', price: 40, ico: '🪴' },
   { id: 'f_flowers', slot: 'floorL', name: '꽃병', price: 60, ico: '💐' },
+  { id: 'f_coton', slot: 'floorL', name: '꼬똥 드 툴레아 인형', price: 90, ico: COTON_ICO },
   { id: 'f_bear', slot: 'floorR', name: '곰인형', price: 80, ico: '🧸' },
   { id: 'f_gift', slot: 'floorR', name: '선물상자', price: 50, ico: '🎁' },
   { id: 'f_frame', slot: 'wallL', name: '액자', price: 50, ico: '🖼️' },
