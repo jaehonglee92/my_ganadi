@@ -1,7 +1,7 @@
 // 오프라인에서도 열리게 해 주는 서비스 워커.
 // 인터넷이 되면 항상 최신 파일을 먼저 받고(network-first), 안 되면 저장해 둔 걸 씁니다.
 // 파일을 많이 바꿨는데 아이폰에 반영이 안 되면 아래 VERSION 숫자를 올려 주세요.
-const VERSION = 'ganadi-v2';
+const VERSION = 'ganadi-v3';
 
 const ASSETS = [
   './',

@@ -48,6 +48,8 @@ const BACK_TAIL =
 
 // ---------- 얼굴 ----------
 const NOSE = `<ellipse cx="150" cy="207" rx="9.5" ry="5.5" transform="rotate(-6 150 207)" ${ink}/>`;
+// 삐진 눈 위의 가는 사선 (찐눈썹을 끼면 눈썹이 대신함)
+const SIDE_LINES = `<path d="M74,84 L104,92" ${st(6)}/><path d="M194,92 L224,84" ${st(6)}/>`;
 const EYES = {
   open: `<ellipse class="blink" cx="93" cy="98" rx="11" ry="12" ${ink}/><ellipse class="blink" cx="209" cy="98" rx="11" ry="12" ${ink}/>`,
   tiny: `<circle cx="95" cy="100" r="5" ${ink}/><circle cx="207" cy="100" r="5" ${ink}/>`,
@@ -57,8 +59,7 @@ const EYES = {
   closed: `<path d="M80,96 Q93,108 106,96" ${st(6)}/><path d="M196,96 Q209,108 222,96" ${st(6)}/>`,
   half: `<path d="M80,96 L106,96" ${st(6)}/><path d="M82,96 A11,10 0 0 0 104,96 Z" ${ink}/>` +
     `<path d="M196,96 L222,96" ${st(6)}/><path d="M198,96 A11,10 0 0 0 220,96 Z" ${ink}/>`,
-  side: `<ellipse cx="86" cy="101" rx="10" ry="10.5" ${ink}/><ellipse cx="202" cy="101" rx="10" ry="10.5" ${ink}/>` +
-    `<path d="M74,84 L104,92" ${st(6)}/><path d="M194,92 L224,84" ${st(6)}/>`,
+  side: `<ellipse cx="86" cy="101" rx="10" ry="10.5" ${ink}/><ellipse cx="202" cy="101" rx="10" ry="10.5" ${ink}/>` + SIDE_LINES,
   x: `<path d="M83,89 L103,98 L83,107" ${st(6)}/><path d="M219,89 L199,98 L219,107" ${st(6)}/>`,
 };
 const MOUTH = {
@@ -129,7 +130,30 @@ export const WEARABLES = {
   face_glasses: `<g ${st(4.5)}><circle cx="93" cy="98" r="23" fill="#ffffff" fill-opacity=".25"/><circle cx="209" cy="98" r="23" fill="#ffffff" fill-opacity=".25"/><path d="M116,96 Q151,84 186,96"/><path d="M70,94 L46,88 M232,94 L256,88"/></g>`,
   face_sunglasses: `<g><rect x="62" y="80" width="62" height="38" rx="16" fill="#2f2c2a" ${outline()}/><rect x="178" y="80" width="62" height="38" rx="16" fill="#2f2c2a" ${outline()}/><path d="M124,94 Q151,84 178,94" ${st(5)}/><path d="M74,90 L88,90 M190,90 L204,90" ${st(4, '#ffffff')} opacity=".6"/></g>`,
   face_mustache: `<path d="M150,215 C141,208 127,209 119,219 C127,217 135,219 141,223 C146,224 149,220 150,217 C151,220 154,224 159,223 C165,219 173,217 181,219 C173,209 159,208 150,215 Z" ${ink} ${outline(3)}/>`,
+  // 눈썹 (매직으로 쓱 그은 듯 굵고 짧게)
+  brow_straight: `<path d="M78,66 Q93,61 108,65" ${st(16)}/><path d="M194,65 Q209,61 224,66" ${st(16)}/>`,
+  brow_up: `<path d="M78,58 Q94,61 107,70" ${st(16)}/><path d="M195,70 Q208,61 224,58" ${st(16)}/>`,
+  // 발
+  feet_sleepsocks: (() => {
+    const one = `<path d="M121,419 C123,431 126,442 135,446 C142,449 148,446 148,438 L147.5,419 Z" fill="#e9c3bd"/>` +
+      `<circle cx="129" cy="432" r="3.2" fill="#fff8f4"/><circle cx="140.5" cy="438" r="3.2" fill="#fff8f4"/><circle cx="138.5" cy="427" r="3.2" fill="#fff8f4"/>` +
+      `<path d="M121,419 C123,431 126,442 135,446 C142,449 148,446 148,438 L147.5,425" ${st(7)}/>` +
+      `<rect x="115" y="407" width="35" height="16" rx="8" fill="#f7f0e6" ${outline(4)}/>` +
+      `<path d="M123.5,411 L123.5,419 M132.5,411 L132.5,419 M141.5,411 L141.5,419" ${st(2.5, '#d8cdbf')}/>`;
+    return `<g class="socks">${one}<g transform="translate(300 0) scale(-1 1)">${one}</g></g>`;
+  })(),
 };
+
+/** 찐눈썹: 뒤돌면 안 보이고, 삐진 눈(옆으로 흘김)에선 눈 따라 살짝 옮김 */
+function browFor(mood, id) {
+  if (!id || !id.startsWith('brow_') || !WEARABLES[id] || mood === 'back') return '';
+  return mood === 'sulky' ? `<g transform="translate(-7 4)">${WEARABLES[id]}</g>` : WEARABLES[id];
+}
+/** 얼굴 그림. 찐눈썹을 끼고 삐졌으면 가는 사선 대신 눈썹이 보이게 */
+function faceFor(mood, brow) {
+  const f = (FACES[mood] || FACES.normal)();
+  return mood === 'sulky' && browFor(mood, brow) ? f.replace(SIDE_LINES, '') : f;
+}
 
 const TUFT = `<path d="M140,12 C136,-6 154,-10 152,2 C151,8 160,8 163,-2" ${st(6)}/>`;
 const STAGE_SCALE = [0.8, 0.9, 1];
@@ -140,25 +164,27 @@ const STAGE_SCALE = [0.8, 0.9, 1];
  */
 export function petSVG({ mood = 'normal', stage = 2, equip = {}, cls = '' } = {}) {
   const k = STAGE_SCALE[stage] ?? 1;
-  const faceFn = FACES[mood] || FACES.normal;
   const isBack = mood === 'back';
   const tilt = mood === 'sulky' ? 'rotate(-5 150 245)' : mood === 'sleep' || mood === 'sick' ? 'rotate(3 150 245)' : '';
   const headTint = mood === 'sick' ? '#eef0f4' : '#ffffff';
   const head = equip.head && WEARABLES[equip.head] ? WEARABLES[equip.head] : stage === 0 ? TUFT : '';
   const neck = !isBack && equip.neck ? WEARABLES[equip.neck] || '' : '';
   const faceAcc = !isBack && equip.face && !(mood === 'happy' && equip.face === 'face_blush') ? WEARABLES[equip.face] || '' : '';
+  const brow = browFor(mood, equip.brow);
+  const feet = equip.feet && equip.feet.startsWith('feet_') ? WEARABLES[equip.feet] || '' : '';
 
   return `<svg class="ganadi mood-${mood} ${cls}" viewBox="-24 -66 348 520" xmlns="http://www.w3.org/2000/svg">
 <g transform="translate(150 450) scale(${k}) translate(-150 -450)">
 <g class="breath">
 ${isBack ? '' : `<g class="tail"><path d="${TAIL_FILL}" fill="#fff"/><path d="${TAIL_LINE}" ${st(7)}/></g>`}
 <g class="body"><path d="${BODY_FILL}" fill="#fff"/>${BODY_LINES.map((d) => `<path d="${d}" ${st(7)}/>`).join('')}</g>
+${feet}
 ${isBack ? BACK_TAIL : ''}
 <g class="headgrp" transform="${tilt}">
 <path d="${HEAD_FILL}" fill="${headTint}"/>
 ${HEAD_LINES.map((d) => `<path d="${d}" ${st(7.5)}/>`).join('')}
-<g class="face">${faceFn()}</g>
-${faceAcc}${head}
+<g class="face">${faceFor(mood, equip.brow)}</g>
+${brow}${faceAcc}${head}
 </g>
 ${neck}
 </g>
@@ -171,12 +197,12 @@ ${EXTRAS[mood] || ''}
  * 3D용: 얼굴만 (코 빼고) 그린 SVG. 머리 앞면에 붙이는 그림이라 (150,140)을 가운데로 280칸만 쓴다.
  * blink: 눈 감은 순간, chew: 씹는 중 입 다문 순간
  */
-export function faceSVG(mood = 'normal', { acc = null, blink = false, chew = false } = {}) {
-  let f = (FACES[mood] || FACES.normal)().replace(NOSE, '');
+export function faceSVG(mood = 'normal', { acc = null, brow = null, blink = false, chew = false } = {}) {
+  let f = faceFor(mood, brow).replace(NOSE, '');
   if (blink) f = f.replace(EYES.open, EYES.closed);
   if (chew) f = f.replace(MOUTH.chew, MOUTH.sleep);
   const extra = mood !== 'back' && acc && !(mood === 'happy' && acc === 'face_blush') ? WEARABLES[acc] || '' : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 280 280" width="512" height="512">${f}${extra}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 280 280" width="512" height="512">${f}${browFor(mood, brow)}${extra}</svg>`;
 }
 export { EXTRAS, INK };
 

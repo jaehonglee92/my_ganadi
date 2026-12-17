@@ -52,7 +52,8 @@ export function newState(t = now()) {
     sulk: 0,
     coins: 50,
     owned: ['bg_basic'],
-    equip: { head: null, neck: null, face: null, bg: 'bg_basic', ceil: null, wallL: null, wallR: null, floorL: null, floorR: null },
+    // 새 칸은 여기에 null로만 추가 → 옛 저장을 불러오면 merge가 빈 칸만 채움
+    equip: { head: null, neck: null, face: null, brow: null, feet: null, bg: 'bg_basic', ceil: null, wallL: null, wallR: null, floorL: null, floorR: null },
     daily: { date: '', snacks: 0, petLove: 0, plays: 0 },
     attend: { last: '', streak: 0, total: 0 },
     readLetters: [],

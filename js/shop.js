@@ -1,4 +1,4 @@
-// 꾸미기 상점: 모자 · 목 · 얼굴 · 방 · 가구
+// 꾸미기 상점: 모자 · 목 · 얼굴(+눈썹) · 발 · 방 · 가구
 import { G, save } from './state.js';
 import { openSheet, beep, toast, confirmBox, esc } from './ui.js';
 import { petSVG } from './pet.js';
@@ -23,6 +23,10 @@ export const ITEMS = [
   { id: 'face_glasses', slot: 'face', name: '동글 안경', price: 60, ico: '👓' },
   { id: 'face_sunglasses', slot: 'face', name: '선글라스', price: 90, ico: '🕶️' },
   { id: 'face_mustache', slot: 'face', name: '콧수염', price: 80, ico: '🥸' },
+  { id: 'brow_straight', slot: 'brow', name: '찐눈썹 (일자)', price: 50, ico: '🤨' },
+  { id: 'brow_up', slot: 'brow', name: '찐눈썹 (당당)', price: 50, ico: '😤' },
+
+  { id: 'feet_sleepsocks', slot: 'feet', name: '수면 양말', price: 70, ico: '🧦' },
 
   { id: 'bg_basic', slot: 'bg', name: '오트밀 방', price: 0, ico: '🏠' },
   { id: 'bg_sage', slot: 'bg', name: '세이지 방', price: 100, ico: '🌿' },
@@ -46,7 +50,8 @@ export const itemById = (id) => ITEMS.find((i) => i.id === id);
 const TABS = [
   { key: 'head', name: '모자', slots: ['head'] },
   { key: 'neck', name: '목', slots: ['neck'] },
-  { key: 'face', name: '얼굴', slots: ['face'] },
+  { key: 'face', name: '얼굴', slots: ['face', 'brow'] },
+  { key: 'feet', name: '발', slots: ['feet'] },
   { key: 'bg', name: '방', slots: ['bg'] },
   { key: 'furn', name: '가구', slots: ['ceil', 'wallL', 'wallR', 'floorL', 'floorR'] },
 ];

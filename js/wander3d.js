@@ -829,6 +829,25 @@ function buildDog() {
   blob(d.armR, [0.17, 0.31, 0.19], [0.08, -0.27, 0.05], [0, 0, 0.3], false);
   d.footL = blob(d.torso, [0.22, 0.14, 0.28], [-0.3, -0.79, 0.3]);
   d.footR = blob(d.torso, [0.22, 0.14, 0.28], [0.3, -0.79, 0.3]);
+  // 수면 양말 (신었을 때만): 발을 점무늬 양말로 바꾸고 발목에 도톰한 밴드
+  d.feetMesh = [d.footL.children[0], d.footR.children[0]];
+  d.sockMat = new THREE.MeshStandardMaterial({ roughness: 0.95, map: canvasTex(128, 64, (g, w, h) => {
+    g.fillStyle = '#e9c3bd'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff8f4';
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(x * 16 + (y % 2) * 8 + 4, y * 16 + 8, 3.4, 0, 7); g.fill(); }
+  }) });
+  const cuffMat = new THREE.MeshStandardMaterial({ color: '#f7f0e6', roughness: 1 });
+  d.cuffs = [d.footL, d.footR].map((f) => {
+    const c = group(f, [0, 0.085, -0.01]);
+    const r = [0.232, 0.072, 0.2];
+    const m = mesh(SPH, cuffMat);
+    m.scale.set(...r);
+    const o = new THREE.Mesh(SPH, INKM);
+    o.scale.set(r[0] + T * 0.7, r[1] + T * 0.7, r[2] + T * 0.7);
+    c.add(m, o);
+    c.visible = false;
+    return c;
+  });
   d.tail = group(d.torso, [-0.28, -0.42, -0.6]);
   blob(d.tail, [0.21, 0.16, 0.23], [-0.1, 0.05, -0.12], [0, 0.5, 0], false);
 
@@ -926,12 +945,12 @@ function buildExtras(d) {
 const faceCache = new Map();
 let faceKey = '';
 let faceWant = '';
-function faceTex(mood, acc, blink, chew) {
-  const k = `${mood}|${acc || ''}|${blink ? 1 : 0}|${chew ? 1 : 0}`;
+function faceTex(mood, acc, brow, blink, chew) {
+  const k = `${mood}|${acc || ''}|${brow || ''}|${blink ? 1 : 0}|${chew ? 1 : 0}`;
   let e = faceCache.get(k);
   if (!e) {
     e = { tex: null, ready: false };
-    e.tex = svgTex(faceSVG(mood, { acc, blink, chew }), 512, 512, { onReady: () => {
+    e.tex = svgTex(faceSVG(mood, { acc, brow, blink, chew }), 512, 512, { onReady: () => {
       e.ready = true;
       if (faceWant === k) { faceMat.map = e.tex; faceKey = k; lastDraw = 0; }
     } });
@@ -939,8 +958,8 @@ function faceTex(mood, acc, blink, chew) {
   }
   return [k, e];
 }
-function setFaceTex(mood, acc, blink, chew) {
-  const [k, e] = faceTex(mood, acc, blink, chew);
+function setFaceTex(mood, acc, brow, blink, chew) {
+  const [k, e] = faceTex(mood, acc, brow, blink, chew);
   faceWant = k;
   if (k === faceKey || !e.ready) return; // 준비 안 됐으면 전 얼굴 유지
   faceMat.map = e.tex;
@@ -948,9 +967,10 @@ function setFaceTex(mood, acc, blink, chew) {
 }
 function preloadFaces() {
   const acc = G.s?.equip?.face || null;
-  for (const m of ['normal', 'happy', 'eat', 'hungry', 'sleepy', 'sleep', 'dirty', 'sulky', 'sick', 'blank']) faceTex(m, acc, false, false);
-  faceTex('normal', acc, true, false);
-  faceTex('eat', acc, false, true);
+  const brow = G.s?.equip?.brow || null;
+  for (const m of ['normal', 'happy', 'eat', 'hungry', 'sleepy', 'sleep', 'dirty', 'sulky', 'sick', 'blank']) faceTex(m, acc, brow, false, false);
+  faceTex('normal', acc, brow, true, false);
+  faceTex('eat', acc, brow, false, true);
 }
 
 // =====================================================================
@@ -1057,6 +1077,12 @@ function animateDog(dt, time) {
   d.earL.rotation.z = droop + flap + sway;
   d.earR.rotation.z = -(droop + flap + sway);
   d.tuft.visible = s.stage === 0;
+  const socks = s.equip.feet === 'feet_sleepsocks';
+  if (d.socksOn !== socks) {
+    d.socksOn = socks;
+    d.feetMesh.forEach((x) => (x.material = socks ? d.sockMat : FUR));
+    d.cuffs.forEach((x) => (x.visible = socks));
+  }
   d.carry.visible = carrying;
   d.shadow.scale.set(1 + f * 0.15, 1 + f * 0.6, 1);
   d.shadow.position.z = -f * 0.35;
@@ -1069,7 +1095,7 @@ function animateDog(dt, time) {
     blink = time < A.blinkEnd;
   }
   const chew = fm === 'eat' && Math.floor(time / 0.17) % 2 === 1;
-  setFaceTex(fm, s.equip.face, blink, chew);
+  setFaceTex(fm, s.equip.face, s.equip.brow, blink, chew);
 
   // 머리 위 표시
   const ex = d.ex;
